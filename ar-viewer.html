@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebAR - Админ-панель</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 32px;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+        
+        .firebase-setup {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .firebase-setup h3 {
+            color: #856404;
+            margin-bottom: 15px;
+        }
+        
+        .firebase-setup ol {
+            margin-left: 20px;
+            color: #856404;
+            line-height: 1.8;
+        }
+        
+        .firebase-setup a {
+            color: #0056b3;
+            text-decoration: underline;
+        }
+        
+        .config-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .config-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .config-input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            font-family: monospace;
+            font-size: 14px;
+        }
+        
+        .config-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn-save-config {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .btn-save-config:hover {
+            background: #218838;
+        }
+        
+        .upload-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 40px;
+            display: none;
+        }
+        
+        .upload-section.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+        
+        .file-input-button {
+            background: white;
+            border: 2px dashed #667eea;
+            padding: 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+            color: #667eea;
+            font-weight: 600;
+        }
+        
+        .file-input-button:hover {
+            background: #f0f4ff;
+            border-color: #764ba2;
+            color: #764ba2;
+        }
+        
+        input[type="file"] {
+            position: absolute;
+            left: -9999px;
+        }
+        
+        .file-name {
+            margin-top: 10px;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .preview {
+            margin-top: 15px;
+            max-width: 300px;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .preview img {
+            width: 100%;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .markers-list {
+            margin-top: 40px;
+        }
+        
+        .markers-list h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+        
+        .marker-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+        
+        .marker-item:hover {
+            background: #e9ecef;
+        }
+        
+        .marker-info {
+            flex: 1;
+        }
+        
+        .marker-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .marker-details {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .marker-preview {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-right: 20px;
+            border: 2px solid #e0e0e0;
+        }
+        
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-delete:hover {
+            background: #c82333;
+        }
+        
+        .qr-section {
+            background: #e3f2fd;
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 40px;
+            text-align: center;
+        }
+        
+        .qr-section h2 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .qr-code {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            display: inline-block;
+            margin: 20px 0;
+        }
+        
+        .ar-link {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            word-break: break-all;
+            font-family: monospace;
+            color: #667eea;
+        }
+        
+        .success-message, .error-message, .info-message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .info-message {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #f0f0f0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-top: 10px;
+            display: none;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 WebAR Admin Panel</h1>
+        <p class="subtitle">Загрузите картинки-маркеры и соответствующие видео</p>
+        
+        <!-- Firebase Configuration -->
+        <div class="config-section" id="configSection">
+            <h3>🔧 Настройка Firebase</h3>
+            <p style="margin-bottom: 15px; color: #666;">Вставьте данные из вашего проекта Firebase:</p>
+            
+            <input type="text" class="config-input" id="apiKey" placeholder="API Key">
+            <input type="text" class="config-input" id="authDomain" placeholder="Auth Domain">
+            <input type="text" class="config-input" id="projectId" placeholder="Project ID">
+            <input type="text" class="config-input" id="storageBucket" placeholder="Storage Bucket">
+            <input type="text" class="config-input" id="messagingSenderId" placeholder="Messaging Sender ID">
+            <input type="text" class="config-input" id="appId" placeholder="App ID">
+            
+            <button class="btn-save-config" onclick="saveFirebaseConfig()">💾 Сохранить настройки</button>
+        </div>
+        
+        <div class="firebase-setup" id="firebaseInstructions">
+            <h3>📝 Как получить данные Firebase:</h3>
+            <ol>
+                <li>Откройте <a href="https://console.firebase.google.com" target="_blank">console.firebase.google.com</a></li>
+                <li>Нажмите "Add project" / "Создать проект"</li>
+                <li>Введите имя проекта (например: "webar-project")</li>
+                <li>Отключите Google Analytics (не нужен)</li>
+                <li>После создания проекта нажмите на иконку Web (</>) в разделе "Get started"</li>
+                <li>Введите название приложения</li>
+                <li>Скопируйте значения из firebaseConfig и вставьте выше</li>
+                <li>Включите Storage: в меню слева выберите "Build" → "Storage" → "Get started"</li>
+            </ol>
+        </div>
+        
+        <div class="success-message" id="successMessage"></div>
+        <div class="error-message" id="errorMessage"></div>
+        <div class="info-message" id="infoMessage"></div>
+        
+        <!-- Upload Form -->
+        <div class="upload-section" id="uploadSection">
+            <form id="uploadForm">
+                <div class="form-group">
+                    <label>Название маркера:</label>
+                    <input type="text" id="markerName" placeholder="Например: Продукт A" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Картинка-маркер (JPG, PNG):</label>
+                    <div class="file-input-wrapper">
+                        <label class="file-input-button" for="markerImage">
+                            📸 Выберите картинку
+                        </label>
+                        <input type="file" id="markerImage" accept="image/*" required>
+                    </div>
+                    <div class="file-name" id="imageName"></div>
+                    <div class="preview" id="imagePreview">
+                        <img id="imagePreviewImg" src="" alt="Preview">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Видео (MP4, рекомендуется до 20 МБ):</label>
+                    <div class="file-input-wrapper">
+                        <label class="file-input-button" for="markerVideo">
+                            🎥 Выберите видео
+                        </label>
+                        <input type="file" id="markerVideo" accept="video/mp4" required>
+                    </div>
+                    <div class="file-name" id="videoName"></div>
+                </div>
+                
+                <div class="progress-bar" id="progressBar">
+                    <div class="progress-fill" id="progressFill">0%</div>
+                </div>
+                
+                <button type="submit" class="btn" id="submitBtn">
+                    ➕ Добавить маркер
+                </button>
+            </form>
+        </div>
+        
+        <!-- Markers List -->
+        <div class="markers-list">
+            <h2>📋 Загруженные маркеры (<span id="markerCount">0</span>)</h2>
+            <div id="markersList"></div>
+        </div>
+        
+        <!-- QR Code -->
+        <div class="qr-section">
+            <h2>📱 QR-код для AR-страницы</h2>
+            <p>Разместите этот QR-код на вашем сайте Site.pro</p>
+            <div class="qr-code" id="qrCode">
+                <canvas id="qrCanvas"></canvas>
+            </div>
+            <div class="ar-link" id="arLink">
+                Настройте Firebase для генерации ссылки
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getStorage, ref, uploadBytesResumable, getDownloadURL, deleteObject, listAll } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js';
+        import { getDatabase, ref as dbRef, set, push, onValue, remove } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js';
+
+        let app, storage, database;
+        let markers = [];
+
+        // Check for saved Firebase config
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedConfig = localStorage.getItem('firebase_config');
+            if (savedConfig) {
+                const config = JSON.parse(savedConfig);
+                document.getElementById('apiKey').value = config.apiKey;
+                document.getElementById('authDomain').value = config.authDomain;
+                document.getElementById('projectId').value = config.projectId;
+                document.getElementById('storageBucket').value = config.storageBucket;
+                document.getElementById('messagingSenderId').value = config.messagingSenderId;
+                document.getElementById('appId').value = config.appId;
+                
+                initializeFirebase(config);
+            }
+            generateQR();
+        });
+
+        window.saveFirebaseConfig = function() {
+            const config = {
+                apiKey: document.getElementById('apiKey').value.trim(),
+                authDomain: document.getElementById('authDomain').value.trim(),
+                projectId: document.getElementById('projectId').value.trim(),
+                storageBucket: document.getElementById('storageBucket').value.trim(),
+                messagingSenderId: document.getElementById('messagingSenderId').value.trim(),
+                appId: document.getElementById('appId').value.trim()
+            };
+
+            if (!config.apiKey || !config.projectId || !config.storageBucket) {
+                showError('Пожалуйста, заполните все поля конфигурации Firebase');
+                return;
+            }
+
+            localStorage.setItem('firebase_config', JSON.stringify(config));
+            initializeFirebase(config);
+        };
+
+        function initializeFirebase(config) {
+            try {
+                app = initializeApp(config);
+                storage = getStorage(app);
+                database = getDatabase(app);
+                
+                showSuccess('Firebase подключен успешно!');
+                document.getElementById('firebaseInstructions').style.display = 'none';
+                document.getElementById('configSection').style.display = 'none';
+                document.getElementById('uploadSection').classList.add('active');
+                
+                loadMarkers();
+            } catch (error) {
+                showError('Ошибка подключения к Firebase: ' + error.message);
+            }
+        }
+
+        // Image preview
+        document.getElementById('markerImage').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                document.getElementById('imageName').textContent = `✓ ${file.name}`;
+                
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    document.getElementById('imagePreviewImg').src = event.target.result;
+                    document.getElementById('imagePreview').style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Video name display
+        document.getElementById('markerVideo').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+                document.getElementById('videoName').textContent = `✓ ${file.name} (${sizeMB} МБ)`;
+            }
+        });
+
+        // Form submission
+        document.getElementById('uploadForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            if (!storage || !database) {
+                showError('Firebase не подключен. Настройте Firebase выше.');
+                return;
+            }
+            
+            const name = document.getElementById('markerName').value;
+            const imageFile = document.getElementById('markerImage').files[0];
+            const videoFile = document.getElementById('markerVideo').files[0];
+            
+            if (!imageFile || !videoFile) {
+                showError('Пожалуйста, выберите и картинку, и видео');
+                return;
+            }
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const progressBar = document.getElementById('progressBar');
+            const progressFill = document.getElementById('progressFill');
+            
+            submitBtn.disabled = true;
+            submitBtn.textContent = '⏳ Загрузка...';
+            progressBar.style.display = 'block';
+            
+            try {
+                const markerId = Date.now().toString();
+                
+                // Upload image
+                showInfo('Загрузка картинки...');
+                const imageRef = ref(storage, `markers/${markerId}/image_${imageFile.name}`);
+                const imageUpload = uploadBytesResumable(imageRef, imageFile);
+                
+                const imageUrl = await new Promise((resolve, reject) => {
+                    imageUpload.on('state_changed',
+                        (snapshot) => {
+                            const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 50;
+                            progressFill.style.width = progress + '%';
+                            progressFill.textContent = Math.round(progress) + '%';
+                        },
+                        reject,
+                        async () => {
+                            const url = await getDownloadURL(imageUpload.snapshot.ref);
+                            resolve(url);
+                        }
+                    );
+                });
+                
+                // Upload video
+                showInfo('Загрузка видео...');
+                const videoRef = ref(storage, `markers/${markerId}/video_${videoFile.name}`);
+                const videoUpload = uploadBytesResumable(videoRef, videoFile);
+                
+                const videoUrl = await new Promise((resolve, reject) => {
+                    videoUpload.on('state_changed',
+                        (snapshot) => {
+                            const progress = 50 + (snapshot.bytesTransferred / snapshot.totalBytes) * 50;
+                            progressFill.style.width = progress + '%';
+                            progressFill.textContent = Math.round(progress) + '%';
+                        },
+                        reject,
+                        async () => {
+                            const url = await getDownloadURL(videoUpload.snapshot.ref);
+                            resolve(url);
+                        }
+                    );
+                });
+                
+                // Save to database
+                const markerData = {
+                    id: markerId,
+                    name: name,
+                    imageUrl: imageUrl,
+                    videoUrl: videoUrl,
+                    imageSize: (imageFile.size / 1024).toFixed(2) + ' KB',
+                    videoSize: (videoFile.size / (1024 * 1024)).toFixed(2) + ' MB',
+                    created: new Date().toLocaleString('ru-RU')
+                };
+                
+                await set(dbRef(database, `markers/${markerId}`), markerData);
+                
+                showSuccess('✓ Маркер успешно добавлен!');
+                
+                // Reset form
+                document.getElementById('uploadForm').reset();
+                document.getElementById('imageName').textContent = '';
+                document.getElementById('videoName').textContent = '';
+                document.getElementById('imagePreview').style.display = 'none';
+                progressBar.style.display = 'none';
+                
+            } catch (error) {
+                console.error('Error:', error);
+                showError('Ошибка при загрузке: ' + error.message);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '➕ Добавить маркер';
+            }
+        });
+
+        function loadMarkers() {
+            const markersRef = dbRef(database, 'markers');
+            onValue(markersRef, (snapshot) => {
+                markers = [];
+                snapshot.forEach((childSnapshot) => {
+                    markers.push(childSnapshot.val());
+                });
+                displayMarkers();
+            });
+        }
+
+        function displayMarkers() {
+            const container = document.getElementById('markersList');
+            document.getElementById('markerCount').textContent = markers.length;
+            
+            if (markers.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <p>Пока нет загруженных маркеров</p>
+                        <p>Добавьте первый маркер выше</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = markers.map(marker => `
+                <div class="marker-item">
+                    <img src="${marker.imageUrl}" class="marker-preview" alt="${marker.name}">
+                    <div class="marker-info">
+                        <div class="marker-name">${marker.name}</div>
+                        <div class="marker-details">
+                            Картинка: ${marker.imageSize} | Видео: ${marker.videoSize}<br>
+                            Добавлено: ${marker.created}
+                        </div>
+                    </div>
+                    <button class="btn-delete" onclick="window.deleteMarker('${marker.id}')">
+                        🗑️ Удалить
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        window.deleteMarker = async function(id) {
+            if (!confirm('Удалить этот маркер?')) return;
+            
+            try {
+                // Delete from database
+                await remove(dbRef(database, `markers/${id}`));
+                
+                // Delete from storage
+                const markerStorageRef = ref(storage, `markers/${id}`);
+                const items = await listAll(markerStorageRef);
+                await Promise.all(items.items.map(item => deleteObject(item)));
+                
+                showSuccess('Маркер удалён');
+            } catch (error) {
+                showError('Ошибка при удалении: ' + error.message);
+            }
+        };
+
+        function generateQR() {
+            const qrContainer = document.getElementById('qrCode');
+            const linkContainer = document.getElementById('arLink');
+            
+            const arUrl = window.location.origin + window.location.pathname.replace('admin.html', 'ar-viewer.html');
+            linkContainer.textContent = arUrl;
+            
+            qrContainer.innerHTML = '';
+            new QRCode(qrContainer, {
+                text: arUrl,
+                width: 200,
+                height: 200,
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        }
+
+        function showSuccess(text) {
+            const msg = document.getElementById('successMessage');
+            msg.textContent = '✓ ' + text;
+            msg.style.display = 'block';
+            setTimeout(() => msg.style.display = 'none', 3000);
+        }
+
+        function showError(text) {
+            const msg = document.getElementById('errorMessage');
+            msg.textContent = '✗ ' + text;
+            msg.style.display = 'block';
+            setTimeout(() => msg.style.display = 'none', 5000);
+        }
+
+        function showInfo(text) {
+            const msg = document.getElementById('infoMessage');
+            msg.textContent = 'ℹ ' + text;
+            msg.style.display = 'block';
+            setTimeout(() => msg.style.display = 'none', 3000);
+        }
+    </script>
+</body>
+</html>
